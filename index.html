@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Validador de Cédula Dominicana</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #002D62, #C8102E);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    margin:0;
+}
+
+.contenedor{
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    width:400px;
+    text-align:center;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+
+h2{
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    font-size:18px;
+    margin-bottom:15px;
+    text-align:center;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    font-size:16px;
+    background:#002D62;
+    color:white;
+    border:none;
+    cursor:pointer;
+    border-radius:6px;
+    margin-bottom:10px;
+}
+
+button:hover{
+    background:#001B3F;
+}
+
+.resultado{
+    margin-top:10px;
+    font-weight:bold;
+    font-size:18px;
+}
+</style>
+</head>
+<body>
+
+<div class="contenedor">
+
+    <h2>Validar Cédula Dominicana</h2>
+
+    <input type="text" id="cedula" maxlength="13" placeholder="Ingrese la cédula">
+    <button onclick="validarCedula()">Validar</button>
+    <div class="resultado" id="resultado"></div>
+
+    <hr style="margin:20px 0;">
+
+    <h2>Generar Dígito Verificador</h2>
+
+    <input type="text" id="baseCedula" maxlength="10" placeholder="Ingrese 10 números">
+    <button onclick="generarVerificador()">Generar</button>
+    <div class="resultado" id="resultadoGenerador"></div>
+
+</div>
+
+<script>
+
+// 🔹 SOLO NÚMEROS + FORMATO AUTOMÁTICO EN EL VALIDADOR
+document.getElementById("cedula").addEventListener("input", function(e){
+
+    let valor = e.target.value.replace(/\D/g, "");
+
+    if(valor.length > 11){
+        valor = valor.slice(0,11);
+    }
+
+    let formato = "";
+
+    if(valor.length > 0){
+        formato += valor.substring(0,3);
+    }
+    if(valor.length >= 4){
+        formato += "-" + valor.substring(3,10);
+    }
+    if(valor.length >= 11){
+        formato += "-" + valor.substring(10,11);
+    }
+
+    e.target.value = formato;
+});
+
+
+// 🔹 SOLO NÚMEROS EN GENERADOR
+document.getElementById("baseCedula").addEventListener("input", function(){
+    this.value = this.value.replace(/\D/g,"");
+});
+
+
+// 🔹 VALIDAR (Luhn completo)
+function validarCedula(){
+
+    let input = document.getElementById("cedula").value;
+    let resultado = document.getElementById("resultado");
+
+    let cedula = input.replace(/-/g,"");
+
+    if(!/^\d{11}$/.test(cedula)){
+        resultado.style.color = "red";
+        resultado.textContent = "Debe tener exactamente 11 números.";
+        return;
+    }
+
+    let suma = 0;
+    let duplicar = false;
+
+    for(let i = cedula.length - 1; i >= 0; i--){
+
+        let digito = parseInt(cedula[i]);
+
+        if(duplicar){
+            digito *= 2;
+            if(digito > 9){
+                digito -= 9;
+            }
+        }
+
+        suma += digito;
+        duplicar = !duplicar;
+    }
+
+    if(suma % 10 === 0){
+        resultado.style.color = "green";
+        resultado.textContent = "CÉDULA ES CORRECTA";
+    }else{
+        resultado.style.color = "red";
+        resultado.textContent = "CÉDULA ES INCORRECTA";
+    }
+}
+
+
+// 🔹 GENERAR DÍGITO VERIFICADOR
+function generarVerificador(){
+
+    let base = document.getElementById("baseCedula").value;
+    let resultado = document.getElementById("resultadoGenerador");
+
+    if(!/^\d{10}$/.test(base)){
+        resultado.style.color = "red";
+        resultado.textContent = "Debe ingresar exactamente 10 números.";
+        return;
+    }
+
+    let suma = 0;
+    let duplicar = true;
+
+    for(let i = base.length - 1; i >= 0; i--){
+
+        let digito = parseInt(base[i]);
+
+        if(duplicar){
+            digito *= 2;
+            if(digito > 9){
+                digito -= 9;
+            }
+        }
+
+        suma += digito;
+        duplicar = !duplicar;
+    }
+
+    let verificador = (10 - (suma % 10)) % 10;
+    let cedulaCompleta = base + verificador;
+
+    let formato = cedulaCompleta.substring(0,3) + "-" +
+                  cedulaCompleta.substring(3,10) + "-" +
+                  cedulaCompleta.substring(10);
+
+    resultado.style.color = "green";
+    resultado.textContent = "Cédula completa: " + formato;
+}
+
+</script>
+
+</body>
+</html>
